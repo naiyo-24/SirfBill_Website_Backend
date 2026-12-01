@@ -1,27 +1,61 @@
-services:
-  sirfbill_website:
-    build: .
-    container_name: sirfbill_website
-    restart: always
-    ports:
-      - "8036:8036"
-    environment:
-      - DATABASE_URL=postgresql+psycopg2://postgres:postgres@db:5432/sirfbill_db
-    depends_on:
-      - db
+name: sirfbill_website_backend
 
+services:
+  # --------------------------------------------------------
+  # 1. PostgreSQL Database Service (internal network only)
+  # --------------------------------------------------------
   db:
     image: postgres:16-alpine
     container_name: sirfbill_website_pg
     restart: always
+    env_file:
+      - .env
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: sirfbill_db
-    ports:
-      - "8037:5432"
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-sirfbill_db}
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-sirfbill_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    networks:
+      - sirfbill_website_network
 
+  # --------------------------------------------------------
+  # 2. SirfBill FastAPI Website Backend (Port 8036)
+  # --------------------------------------------------------
+  sirfbill_website:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sirfbill_website
+    restart: always
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-sirfbill_db}
+    ports:
+      - "8036:8036"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - sirfbill_website_network
+
+# --------------------------------------------------------
+# Persistent Storage Volumes
+# --------------------------------------------------------
 volumes:
   postgres_data:
+    driver: local
+
+# --------------------------------------------------------
+# Isolated Bridge Network
+# --------------------------------------------------------
+networks:
+  sirfbill_website_network:
+    driver: bridge
