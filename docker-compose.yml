@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  backend:
+    build: .
+    container_name: sirfbill-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://sirfbill:secretpassword@db:5432/sirfbill_prod
+    depends_on:
+      - db
+
+  db:
+    image: postgres:16-alpine
+    container_name: sirfbill-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: sirfbill
+      POSTGRES_PASSWORD: secretpassword
+      POSTGRES_DB: sirfbill_prod
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
