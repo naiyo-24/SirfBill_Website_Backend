@@ -68,28 +68,5 @@ app.include_router(api_router, prefix=settings.API_PREFIX)
 def root_status():
     """Root health check and portal index for SirfBill website backend."""
     return {
-        "status": "online",
-        "platform": "SirfBill Website Backend",
-        "company": settings.COMPANY_NAME,
-        "version": settings.VERSION,
-        "docs_url": "/docs",
-        "redoc_url": "/redoc",
-        "endpoints": {
-            "privacy_policy": f"{settings.API_PREFIX}/legal/privacy-policy",
-            "privacy_policy_markdown": f"{settings.API_PREFIX}/legal/privacy-policy/markdown",
-            "terms_and_conditions": f"{settings.API_PREFIX}/legal/terms-and-conditions",
-            "terms_and_conditions_markdown": f"{settings.API_PREFIX}/legal/terms-and-conditions/markdown",
-            "refund_policy": f"{settings.API_PREFIX}/legal/refund-policy",
-            "refund_policy_markdown": f"{settings.API_PREFIX}/legal/refund-policy/markdown",
-            "data_security_policy": f"{settings.API_PREFIX}/legal/data-security-policy",
-            "data_security_policy_markdown": f"{settings.API_PREFIX}/legal/data-security-policy/markdown",
-            "architecture_blueprint": f"{settings.API_PREFIX}/legal/blueprint",
-            "compliance_summary": f"{settings.API_PREFIX}/legal/compliance-summary",
-            "pricing_plans": f"{settings.API_PREFIX}/pricing/plans",
-            "pricing_matrix": f"{settings.API_PREFIX}/pricing/matrix",
-            "price_calculator": f"{settings.API_PREFIX}/pricing/calculate",
-            "website_leads": f"{settings.API_PREFIX}/contact/lead",
-            "book_demo": f"{settings.API_PREFIX}/contact/demo",
-            "account_deletion": f"{settings.API_PREFIX}/account-deletion/request"
-        }
+        "message": "Welcome to Sirfbill Website backend"
     }
